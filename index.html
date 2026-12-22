@@ -1,0 +1,2371 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>খুঁজে দাও | হারানো বিজ্ঞপ্তি ফিড</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#2456db;
+  --blue-hover:#1d46b8;
+  --dark:#122e73;
+  --green:#07845b;
+  --green-soft:#e7f6f0;
+  --amber:#92400e;
+  --amber-soft:#fef3c7;
+  --red:#dc2626;
+  --red-soft:#fef2f2;
+  --bg:#f3f6fb;
+  --card:#ffffff;
+  --border:#e3e9f3;
+  --text:#1e293b;
+  --muted:#64748b;
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:Inter,"Noto Sans Bengali","Hind Siliguri",system-ui,-apple-system,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.5;
+  overflow-x:hidden;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:disabled{opacity:.6;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:2px solid var(--blue);
+  outline-offset:2px;
+}
+.page-view{flex:1;width:100%}
+.page-view[hidden]{display:none !important}
+
+/* HEADER WITH 3-DOT MENU */
+.nav{
+  position:sticky;top:0;z-index:30;
+  height:58px;background:#fffffff2;backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 max(16px,calc((100% - 760px)/2));gap:12px;
+}
+.logo{
+  display:flex;align-items:center;gap:8px;font-size:18px;font-weight:850;
+  color:var(--text);
+}
+.logo-icon{
+  width:32px;height:32px;border-radius:10px;background:var(--blue);
+  color:#fff;display:grid;place-items:center;font-size:18px;font-weight:700;
+}
+.brand{color:var(--blue)}
+.nav-right{display:flex;align-items:center;gap:8px;position:relative}
+.nav-page-pill{
+  font-size:11px;font-weight:700;color:var(--muted);
+  background:#eef2f8;padding:5px 10px;border-radius:999px;
+}
+.user-chip{
+  display:none;align-items:center;gap:6px;
+  background:#edf2ff;border:1px solid #d5e1ff;color:var(--dark);
+  padding:4px 10px 4px 5px;border-radius:999px;font-size:12px;font-weight:700;
+  max-width:160px;
+}
+.user-chip.show{display:inline-flex}
+.user-chip-avatar{
+  width:24px;height:24px;border-radius:50%;background:var(--blue);
+  color:#fff;display:grid;place-items:center;font-size:11px;font-weight:800;flex-shrink:0;
+}
+.user-chip-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.dots-btn{
+  width:40px;height:40px;border-radius:12px;
+  display:grid;place-items:center;font-size:22px;font-weight:800;
+  line-height:1;color:#334155;background:transparent;
+  transition:background .15s,color .15s;
+}
+.dots-btn:hover,.dots-btn[aria-expanded="true"]{
+  background:#edf2ff;color:var(--blue);
+}
+
+.menu-dropdown{
+  position:absolute;top:calc(100% + 8px);right:0;
+  width:268px;background:#fff;border:1px solid var(--border);
+  border-radius:16px;padding:7px;
+  box-shadow:0 18px 45px #0f172a24;
+  display:none;z-index:40;
+  transform-origin:top right;
+  animation:menuPop .14s ease-out;
+}
+.menu-dropdown.open{display:block}
+@keyframes menuPop{
+  from{opacity:0;transform:scale(.95) translateY(-4px)}
+  to{opacity:1;transform:scale(1) translateY(0)}
+}
+.menu-user-card{
+  display:none;align-items:center;gap:10px;
+  padding:10px;margin:2px 2px 6px;border-radius:12px;
+  background:#f4f7ff;border:1px solid #dbe6ff;
+}
+.menu-user-card.show{display:flex}
+.menu-user-avatar{
+  width:36px;height:36px;border-radius:50%;background:var(--blue);
+  color:#fff;display:grid;place-items:center;font-size:15px;font-weight:800;flex-shrink:0;
+}
+.menu-user-info{min-width:0}
+.menu-user-name{font-size:13px;font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.menu-user-email{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.menu-group-label{font-size:11px;font-weight:700;color:var(--muted);padding:6px 10px 4px}
+.menu-item{
+  width:100%;display:flex;align-items:center;gap:10px;
+  padding:10px 11px;border-radius:10px;font-size:13px;font-weight:700;
+  color:var(--text);text-align:left;transition:background .12s,color .12s;
+}
+.menu-item:hover{background:#f1f5ff;color:var(--blue)}
+.menu-item .m-ico{
+  width:28px;height:28px;border-radius:8px;display:grid;place-items:center;
+  font-size:15px;flex-shrink:0;background:#eef2f8;
+}
+.menu-item.auth .m-ico{background:var(--amber-soft);color:var(--amber)}
+.menu-item.lost .m-ico{background:#edf2ff;color:var(--blue)}
+.menu-item.found .m-ico{background:var(--green-soft);color:var(--green)}
+.menu-item.danger{color:var(--red)}
+.menu-item.danger:hover{background:var(--red-soft);color:var(--red)}
+.menu-item.danger .m-ico{background:var(--red-soft)}
+.menu-divider{height:1px;background:var(--border);margin:6px 4px}
+
+/* BUTTONS */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border-radius:10px;padding:9px 14px;font-size:13px;font-weight:700;
+  transition:transform .15s,background .15s,border-color .15s;
+  white-space:nowrap;
+}
+.btn:hover:not(:disabled){transform:translateY(-1px)}
+.btn:active:not(:disabled){transform:translateY(0)}
+.primary{background:var(--blue);color:#fff}
+.primary:hover:not(:disabled){background:var(--blue-hover)}
+.green{background:var(--green);color:#fff}
+.green:hover:not(:disabled){background:#066c4a}
+.soft{background:#edf2ff;color:var(--blue)}
+.soft:hover:not(:disabled){background:#dfe8ff}
+.outline{background:#fff;color:var(--text);border:1px solid var(--border)}
+.outline:hover:not(:disabled){border-color:#c6d2e8;background:#f8faff}
+.danger-soft{background:var(--red-soft);color:var(--red);border:1px solid #fecaca}
+.danger-soft:hover:not(:disabled){background:#fee2e2}
+
+/* HOME PAGE: PURE FEED */
+.feed-wrap{max-width:760px;margin:0 auto;padding:20px 16px 36px;width:100%}
+.feed-header{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;flex-wrap:wrap;margin-bottom:14px;
+}
+.feed-header h1{font-size:20px;font-weight:850;letter-spacing:-.3px;color:var(--text)}
+.feed-header-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.feed-header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mode-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;
+}
+.mode-badge.live{color:var(--green);background:var(--green-soft)}
+.mode-badge.demo{color:var(--amber);background:var(--amber-soft)}
+.live-dot{
+  width:7px;height:7px;border-radius:50%;background:currentColor;
+  animation:pulseDot 1.8s infinite;
+}
+@keyframes pulseDot{
+  0%,100%{opacity:1;transform:scale(1)}
+  50%{opacity:.45;transform:scale(.85)}
+}
+
+.filter-panel{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:12px;margin-bottom:16px;
+  display:flex;flex-direction:column;gap:10px;
+}
+.search-row{
+  display:flex;align-items:center;gap:8px;
+  background:#f6f8fc;border:1px solid #e1e8f3;border-radius:11px;padding:4px 6px 4px 12px;
+}
+.search-row:focus-within{border-color:var(--blue);background:#fff}
+.search-row span{color:#8b9bb7;font-size:16px}
+.search-row input{
+  flex:1;min-width:0;border:0;outline:0;background:transparent;
+  font-size:13px;padding:7px 2px;
+}
+.filter-controls{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+}
+.tabs{display:flex;background:#eef2f8;padding:3px;border-radius:10px;gap:2px}
+.tabs button{
+  border-radius:7px;padding:6px 12px;font-size:12px;font-weight:700;
+  color:var(--muted);white-space:nowrap;
+}
+.tabs button.active{background:#fff;color:var(--blue);box-shadow:0 1px 4px #1d376018}
+.cat-strip{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
+.cat-chip{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:6px 11px;border-radius:999px;font-size:12px;font-weight:700;
+  background:#f4f7fc;border:1px solid var(--border);color:#475569;
+  white-space:nowrap;transition:.15s;
+}
+.cat-chip:hover{border-color:#bfd0f5;color:var(--blue)}
+.cat-chip.active{background:#edf2ff;border-color:var(--blue);color:var(--blue)}
+
+.mine-banner{
+  display:none;align-items:center;justify-content:space-between;gap:10px;
+  background:#edf2ff;border:1px solid #cddcff;color:#122e73;
+  padding:9px 12px;border-radius:12px;font-size:12px;font-weight:700;margin-bottom:12px;
+}
+.mine-banner.show{display:flex}
+
+.feed-meta-row{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:10px;padding:0 2px;gap:8px;flex-wrap:wrap;
+}
+.muted{color:var(--muted);font-size:12px}
+
+.feed-list{display:flex;flex-direction:column;gap:14px}
+.post{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:18px;overflow:hidden;
+  box-shadow:0 4px 14px #162e5908;
+  transition:transform .16s,box-shadow .16s,border-color .16s;
+}
+.post:hover{transform:translateY(-1px);box-shadow:0 10px 26px #162e5910}
+.post.new-highlight{border-color:var(--green);box-shadow:0 0 0 3px #07845b24,0 10px 24px #07845b12}
+.post-head{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  gap:10px;padding:14px 16px 10px;
+}
+.post-author{display:flex;align-items:center;gap:10px;min-width:0}
+.avatar{
+  width:40px;height:40px;border-radius:12px;display:grid;place-items:center;
+  font-size:20px;flex-shrink:0;
+}
+.author-info{min-width:0}
+.author-name{
+  font-size:13px;font-weight:800;color:var(--text);
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+}
+.mine-pill{
+  font-size:10px;font-weight:800;color:#fff;background:#122e73;
+  padding:2px 6px;border-radius:999px;
+}
+.post-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.status-tag{
+  font-size:11px;font-weight:800;padding:5px 10px;border-radius:999px;
+  white-space:nowrap;flex-shrink:0;background:#edf2ff;color:var(--blue);
+}
+.status-tag.found{background:var(--green-soft);color:var(--green)}
+.status-tag.resolved{background:#d1fae5;color:#065f46}
+
+.post-body{padding:0 16px 12px}
+.post-title{font-size:16px;font-weight:850;color:var(--text);margin-bottom:5px;word-break:break-word}
+.post-desc{font-size:13px;color:#475569;line-height:1.65}
+.post-media{
+  margin-top:12px;border-radius:12px;overflow:hidden;border:1px solid var(--border);
+  max-height:320px;background:#f8fafc;
+}
+.post-media img{width:100%;height:100%;max-height:320px;object-fit:cover;display:block}
+.post-location{
+  margin-top:10px;display:inline-flex;align-items:center;gap:5px;
+  font-size:12px;font-weight:700;color:#334155;
+  background:#f4f7fc;padding:5px 10px;border-radius:8px;
+}
+.post-foot{
+  border-top:1px solid #eef2f8;padding:10px 16px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.cat-tag{font-size:12px;font-weight:700;color:var(--muted)}
+.detail-btn{
+  border:1px solid #d5e0f7;background:#f4f7ff;color:var(--blue);
+  border-radius:8px;padding:7px 12px;font-size:12px;font-weight:700;
+}
+.detail-btn:hover{background:#e6eeff}
+
+.empty,.loading-box{
+  text-align:center;padding:42px 20px;
+  background:#fff;border:1px dashed #cbd5e1;border-radius:18px;color:var(--muted);
+}
+.empty p,.loading-box p{margin-bottom:14px;font-size:14px}
+
+/* SUBPAGE HERO */
+.subpage-hero{
+  background:linear-gradient(120deg,#122e73,#2456db 70%,#3f72eb);
+  color:#fff;padding:24px 0 60px;
+}
+.subpage-inner{max-width:760px;margin:0 auto;padding:0 16px}
+.subpage-inner.narrow{max-width:480px}
+.back-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  color:#e2ebff;font-size:13px;font-weight:700;
+  padding:7px 12px;border-radius:9px;
+  background:#ffffff1a;border:1px solid #ffffff30;
+  margin-bottom:14px;transition:.15s;
+}
+.back-btn:hover{background:#ffffff2c;color:#fff}
+.breadcrumb{
+  display:flex;align-items:center;gap:6px;font-size:12px;color:#c7d7ff;margin-bottom:8px;
+}
+.breadcrumb button{color:#e2ebff;font-size:12px;font-weight:600;text-decoration:underline}
+.subpage-hero h1{font-size:clamp(22px,4vw,32px);font-weight:850;margin-bottom:6px}
+.subpage-hero p{font-size:13px;color:#dce7ff;line-height:1.65;max-width:560px}
+
+.subpage-wrap{max-width:760px;margin:-42px auto 36px;padding:0 16px;position:relative;z-index:2}
+.subpage-wrap.narrow{max-width:480px}
+.panel-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:20px;padding:24px;box-shadow:0 16px 40px #162e5914;
+}
+.panel-top{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:12px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--border);
+  margin-bottom:20px;
+}
+.panel-top-label{font-size:13px;font-weight:800;color:#334155}
+.kind-switch{display:inline-flex;background:#eef2f8;padding:4px;border-radius:12px;gap:4px}
+.auth-switch{
+  display:grid;grid-template-columns:1fr 1fr;background:#eef2f8;
+  padding:4px;border-radius:12px;gap:4px;margin-bottom:20px;
+}
+.kind-btn{padding:8px 15px;border-radius:9px;font-size:13px;font-weight:700;color:var(--muted);transition:.15s}
+.kind-btn.active-lost{background:#fff;color:var(--blue);box-shadow:0 2px 6px #1d376018}
+.kind-btn.active-found{background:#fff;color:var(--green);box-shadow:0 2px 6px #07845b20}
+
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.form-stack{display:flex;flex-direction:column;gap:14px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field.full{grid-column:1 / -1}
+.field label{font-size:13px;font-weight:700;color:#334155}
+.req{color:var(--red)}
+.field input,.field select,.field textarea{
+  width:100%;border:1px solid #d5deed;border-radius:10px;
+  padding:11px 13px;background:#fff;font-size:14px;color:var(--text);
+  transition:border-color .15s,box-shadow .15s;
+}
+.field textarea{min-height:105px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{
+  border-color:var(--blue);box-shadow:0 0 0 3px #2456db1a;outline:none;
+}
+.pw-wrap{position:relative;display:flex;align-items:center}
+.pw-wrap input{padding-right:52px}
+.pw-toggle{
+  position:absolute;right:8px;padding:6px 8px;border-radius:8px;
+  font-size:12px;font-weight:700;color:var(--muted);
+}
+.pw-toggle:hover{background:#eef2f8;color:var(--blue)}
+
+.field-hint{font-size:12px;color:var(--muted)}
+.form-error{
+  display:none;margin-top:14px;padding:11px 13px;border-radius:10px;
+  background:var(--red-soft);color:var(--red);font-size:13px;font-weight:600;
+  border:1px solid #fecaca;
+}
+.form-error.show{display:block}
+.form-success{
+  display:none;margin-top:14px;padding:11px 13px;border-radius:10px;
+  background:var(--green-soft);color:#065f46;font-size:13px;font-weight:600;
+  border:1px solid #b6e6d3;
+}
+.form-success.show{display:block}
+.upload-row{
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:12px;border:1px dashed #cbd5e1;border-radius:12px;background:#f8fafc;
+}
+.upload-preview{
+  width:70px;height:70px;border-radius:12px;border:1px solid #dce5f2;
+  background:#fff;display:grid;place-items:center;font-size:28px;
+  overflow:hidden;flex-shrink:0;
+}
+.upload-preview img{width:100%;height:100%;object-fit:cover}
+.panel-foot{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;flex-wrap:wrap;margin-top:22px;padding-top:16px;
+  border-top:1px solid var(--border);
+}
+.panel-foot-actions{display:flex;gap:10px;flex-wrap:wrap}
+
+.auth-alt{text-align:center;font-size:13px;color:var(--muted);margin-top:16px}
+.auth-alt button{color:var(--blue);font-weight:800;text-decoration:underline}
+.auth-notice{
+  display:none;margin-bottom:14px;padding:10px 12px;border-radius:10px;
+  background:#edf2ff;border:1px solid #cfe0ff;color:#122e73;
+  font-size:12px;font-weight:700;
+}
+.auth-notice.show{display:block}
+
+.page-tips{
+  margin-top:16px;background:#edf2ff;border:1px solid #d7e3ff;
+  border-radius:14px;padding:14px 16px;font-size:12px;color:#2e4370;line-height:1.7;
+}
+.page-tips strong{display:block;font-size:13px;margin-bottom:4px;color:#122e73}
+
+/* FOOTER */
+footer{
+  background:#101f42;color:#b8c6e0;padding:18px 16px;
+  font-size:12px;text-align:center;margin-top:auto;
+}
+
+/* MODAL */
+.modal{
+  position:fixed;inset:0;background:#0d183b99;z-index:50;
+  display:none;align-items:center;justify-content:center;padding:16px;
+}
+.modal.open{display:flex}
+.modal-box{
+  width:100%;max-width:480px;background:#fff;border-radius:18px;
+  padding:22px;max-height:90vh;overflow-y:auto;
+  box-shadow:0 24px 60px #09133050;
+}
+.modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.modal-head h2{font-size:20px;font-weight:850;margin-top:2px}
+.close-btn{
+  border-radius:9px;background:#f1f4fa;color:#334155;
+  width:34px;height:34px;font-size:20px;display:grid;place-items:center;flex-shrink:0;
+}
+.close-btn:hover{background:#e2e8f0}
+.detail-media{
+  margin-top:16px;border-radius:14px;height:190px;overflow:hidden;
+  display:grid;place-items:center;background:#edf2ff;font-size:58px;
+}
+.detail-media img{width:100%;height:100%;object-fit:cover}
+.detail-info{
+  margin-top:14px;display:flex;flex-direction:column;gap:8px;
+  font-size:13px;color:#334155;background:#f8faff;border:1px solid var(--border);
+  border-radius:12px;padding:12px;
+}
+.contact-box{
+  display:none;margin-top:12px;padding:12px;border-radius:12px;
+  background:var(--green-soft);border:1px solid #b6e6d3;
+  align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+.contact-box.show{display:flex}
+.contact-num{font-size:15px;font-weight:800;color:#065f46;direction:ltr}
+.modal-actions{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.modal-actions-row{display:flex;gap:8px;flex-wrap:wrap}
+.modal-actions-row .btn{flex:1}
+.tips-list{
+  margin-top:14px;padding-left:18px;display:flex;flex-direction:column;gap:8px;
+  font-size:13px;color:#334155;line-height:1.65;
+}
+.code-inline{
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  background:#eef2f8;padding:1px 6px;border-radius:5px;font-size:12px;color:#122e73;
+}
+
+/* TOAST */
+.toast-wrap{
+  position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+  z-index:80;display:flex;flex-direction:column;gap:8px;pointer-events:none;
+  width:min(92vw,420px);
+}
+.toast{
+  pointer-events:auto;background:#101f42;color:#fff;
+  padding:12px 16px;border-radius:12px;font-size:13px;font-weight:600;
+  box-shadow:0 12px 30px #0f172a45;display:flex;align-items:center;
+  justify-content:space-between;gap:10px;animation:toastIn .22s ease-out;
+}
+.toast.success{background:#065f46}
+.toast.warning{background:#92400e}
+.toast.error{background:#991b1b}
+@keyframes toastIn{
+  from{opacity:0;transform:translateY(10px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* RESPONSIVE */
+@media(max-width:640px){
+  .form-grid{grid-template-columns:1fr}
+  .panel-card{padding:18px}
+  .nav-page-pill{display:none}
+  .user-chip{max-width:120px}
+}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER WITH 3-DOT MENU -->
+<header class="nav">
+  <button type="button" class="logo" id="logoBtn">
+    <span class="logo-icon">⌕</span>
+    <span>খুঁজে<span class="brand">দাও</span></span>
+  </button>
+
+  <div class="nav-right" id="menuWrapper">
+    <span class="nav-page-pill" id="navPagePill">লাইভ ফিড</span>
+
+    <button type="button" class="user-chip" id="headerUserChip" title="অ্যাকাউন্ট মেনু">
+      <span class="user-chip-avatar" id="headerUserAvatar">U</span>
+      <span class="user-chip-name" id="headerUserName">User</span>
+    </button>
+
+    <button type="button" class="dots-btn" id="dotsMenuBtn" aria-label="মেনু খুলুন" aria-haspopup="menu" aria-expanded="false" aria-controls="dotsDropdown">
+      &#8942;
+    </button>
+
+    <div class="menu-dropdown" id="dotsDropdown" role="menu">
+      <div class="menu-user-card" id="menuUserCard">
+        <div class="menu-user-avatar" id="menuUserAvatar">U</div>
+        <div class="menu-user-info">
+          <div class="menu-user-name" id="menuUserName">ব্যবহারকারী</div>
+          <div class="menu-user-email" id="menuUserEmail">user@example.com</div>
+        </div>
+      </div>
+
+      <button type="button" class="menu-item auth" role="menuitem" id="menuSignInBtn">
+        <span class="m-ico">🔑</span>
+        <span>সাইন ইন / অ্যাকাউন্ট খুলুন</span>
+      </button>
+
+      <div class="menu-divider"></div>
+
+      <div class="menu-group-label">বিজ্ঞপ্তি ফর্ম</div>
+      <button type="button" class="menu-item lost" role="menuitem" id="menuLostBtn">
+        <span class="m-ico">📢</span>
+        <span>হারানো বিজ্ঞপ্তি দিন</span>
+      </button>
+      <button type="button" class="menu-item found" role="menuitem" id="menuFoundBtn">
+        <span class="m-ico">✓</span>
+        <span>পাওয়ার বিজ্ঞপ্তি দিন</span>
+      </button>
+
+      <div class="menu-divider"></div>
+
+      <button type="button" class="menu-item" role="menuitem" id="menuFeedBtn">
+        <span class="m-ico">📰</span>
+        <span>হোম ফিডে যান</span>
+      </button>
+      <button type="button" class="menu-item" role="menuitem" id="menuMyPostsBtn" style="display:none">
+        <span class="m-ico">📌</span>
+        <span>আমার পোস্টসমূহ</span>
+      </button>
+      <button type="button" class="menu-item" role="menuitem" id="menuServerGuideBtn">
+        <span class="m-ico">⚙️</span>
+        <span>সার্ভার কানেক্ট গাইড</span>
+      </button>
+      <button type="button" class="menu-item" role="menuitem" id="menuSafetyBtn">
+        <span class="m-ico">🛡️</span>
+        <span>নিরাপত্তা নির্দেশিকা</span>
+      </button>
+      <button type="button" class="menu-item" role="menuitem" id="menuPrivacyBtn">
+        <span class="m-ico">🔒</span>
+        <span>প্রাইভেসি তথ্য</span>
+      </button>
+
+      <div class="menu-divider"></div>
+
+      <button type="button" class="menu-item danger" role="menuitem" id="menuSignOutBtn" style="display:none">
+        <span class="m-ico">🚪</span>
+        <span>সাইন আউট</span>
+      </button>
+      <button type="button" class="menu-item danger" role="menuitem" id="menuClearDataBtn">
+        <span class="m-ico">🗑️</span>
+        <span>লোকাল ডেমো পোস্ট মুছুন</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ==================== PAGE 1: PURE SHARED FEED ==================== -->
+<main id="homeView" class="page-view">
+  <div class="feed-wrap">
+    <div class="feed-header">
+      <div>
+        <h1>হারানো ও পাওয়া বিজ্ঞপ্তি ফিড</h1>
+        <div class="feed-header-sub">নতুন বিজ্ঞপ্তি সবার ওপরে দেখাবে। সাইন ইন ও বিজ্ঞপ্তি ফর্মের জন্য ⋮ মেনু খুলুন।</div>
+      </div>
+      <div class="feed-header-actions">
+        <span class="mode-badge demo" id="connectionBadge"><span class="live-dot"></span> <span id="connectionText">ডেমো মোড</span></span>
+        <button type="button" class="btn outline" id="refreshFeedBtn" style="padding:6px 10px;font-size:12px">↻ রিফ্রেশ</button>
+      </div>
+    </div>
+
+    <section class="filter-panel" aria-label="ফিড ফিল্টার">
+      <div class="search-row">
+        <span aria-hidden="true">⌕</span>
+        <input id="searchInput" type="search" placeholder="জিনিস, এলাকা বা ব্যক্তির নাম দিয়ে খুঁজুন...">
+        <button type="button" class="btn primary" id="searchBtn" style="padding:7px 13px;font-size:12px">খুঁজুন</button>
+      </div>
+
+      <div class="filter-controls">
+        <div class="tabs" id="typeTabs">
+          <button type="button" class="active" data-type="সব">সব</button>
+          <button type="button" data-type="হারিয়েছে">হারিয়েছে</button>
+          <button type="button" data-type="পাওয়া গেছে">পাওয়া গেছে</button>
+        </div>
+
+        <button type="button" class="btn outline" id="resetBtn" style="padding:6px 11px;font-size:12px">↻ রিসেট</button>
+      </div>
+
+      <div class="cat-strip" id="categoryGrid">
+        <button type="button" class="cat-chip active" data-cat="সব">🧩 সব</button>
+        <button type="button" class="cat-chip" data-cat="মোবাইল">📱 মোবাইল</button>
+        <button type="button" class="cat-chip" data-cat="আইডি কার্ড">🪪 আইডি কার্ড</button>
+        <button type="button" class="cat-chip" data-cat="ব্যাগ">🎒 ব্যাগ</button>
+        <button type="button" class="cat-chip" data-cat="ডকুমেন্ট">📄 ডকুমেন্ট</button>
+        <button type="button" class="cat-chip" data-cat="অন্যান্য">🔑 অন্যান্য</button>
+      </div>
+    </section>
+
+    <div class="mine-banner" id="mineBanner">
+      <span>📌 শুধুমাত্র আপনার পোস্টগুলো দেখানো হচ্ছে</span>
+      <button type="button" class="btn outline" id="showAllFeedBtn" style="padding:5px 10px;font-size:12px">সব পোস্ট দেখুন</button>
+    </div>
+
+    <div class="feed-meta-row">
+      <span class="muted" id="resultCount">৬টি বিজ্ঞপ্তি দেখানো হচ্ছে</span>
+      <span class="muted" id="statSummary">হারিয়েছে ৩ • পাওয়া গেছে ৩</span>
+    </div>
+
+    <div class="feed-list" id="cards"></div>
+  </div>
+</main>
+
+<!-- ==================== PAGE 2: EMAIL & PASSWORD SIGN-IN / SIGN-UP ==================== -->
+<div id="authView" class="page-view" hidden>
+  <section class="subpage-hero">
+    <div class="subpage-inner narrow">
+      <button type="button" class="back-btn" id="authBackBtn">← ফিডে ফিরে যান</button>
+      <div class="breadcrumb">
+        <button type="button" id="authBreadcrumbHomeBtn">হোম ফিড</button>
+        <span>/</span>
+        <span id="authBreadcrumbCurrent">সাইন ইন</span>
+      </div>
+      <h1 id="authPageTitle">সাইন ইন করুন</h1>
+      <p id="authPageSubtitle">আপনার ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন অথবা নতুন অ্যাকাউন্ট তৈরি করুন।</p>
+    </div>
+  </section>
+
+  <div class="subpage-wrap narrow">
+    <div class="panel-card">
+      <div class="auth-notice" id="authNotice"></div>
+
+      <div class="auth-switch" role="tablist" aria-label="সাইন ইন মোড">
+        <button type="button" class="kind-btn active-lost" id="tabLoginBtn" role="tab" aria-selected="true">সাইন ইন</button>
+        <button type="button" class="kind-btn" id="tabSignupBtn" role="tab" aria-selected="false">নতুন অ্যাকাউন্ট</button>
+      </div>
+
+      <form id="loginForm" class="form-stack" novalidate>
+        <div class="field">
+          <label for="loginEmail">ইমেইল <span class="req">*</span></label>
+          <input id="loginEmail" type="email" autocomplete="email" placeholder="example@gmail.com">
+        </div>
+
+        <div class="field">
+          <label for="loginPassword">পাসওয়ার্ড <span class="req">*</span></label>
+          <div class="pw-wrap">
+            <input id="loginPassword" type="password" autocomplete="current-password" placeholder="আপনার পাসওয়ার্ড লিখুন">
+            <button type="button" class="pw-toggle" data-toggle-pw="loginPassword">দেখুন</button>
+          </div>
+        </div>
+
+        <div class="form-error" id="loginError" role="alert"></div>
+        <button type="submit" class="btn primary" id="loginSubmitBtn" style="width:100%;padding:12px">🔑 সাইন ইন করুন</button>
+
+        <div class="auth-alt">
+          অ্যাকাউন্ট নেই? <button type="button" id="goToSignupBtn">নতুন অ্যাকাউন্ট খুলুন</button>
+        </div>
+      </form>
+
+      <form id="signupForm" class="form-stack" hidden novalidate>
+        <div class="field">
+          <label for="signupName">আপনার নাম <span class="req">*</span></label>
+          <input id="signupName" type="text" autocomplete="name" placeholder="যেমন: রাফি আহমেদ" maxlength="60">
+        </div>
+
+        <div class="field">
+          <label for="signupEmail">ইমেইল <span class="req">*</span></label>
+          <input id="signupEmail" type="email" autocomplete="email" placeholder="example@gmail.com">
+        </div>
+
+        <div class="field">
+          <label for="signupPassword">পাসওয়ার্ড <span class="req">*</span></label>
+          <div class="pw-wrap">
+            <input id="signupPassword" type="password" autocomplete="new-password" placeholder="কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড">
+            <button type="button" class="pw-toggle" data-toggle-pw="signupPassword">দেখুন</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="signupConfirm">পাসওয়ার্ড নিশ্চিত করুন <span class="req">*</span></label>
+          <div class="pw-wrap">
+            <input id="signupConfirm" type="password" autocomplete="new-password" placeholder="আবার পাসওয়ার্ড লিখুন">
+            <button type="button" class="pw-toggle" data-toggle-pw="signupConfirm">দেখুন</button>
+          </div>
+        </div>
+
+        <div class="form-error" id="signupError" role="alert"></div>
+        <div class="form-success" id="signupSuccess" role="status"></div>
+        <button type="submit" class="btn green" id="signupSubmitBtn" style="width:100%;padding:12px">✓ অ্যাকাউন্ট তৈরি করুন</button>
+
+        <div class="auth-alt">
+          আগে থেকেই অ্যাকাউন্ট আছে? <button type="button" id="goToLoginBtn">সাইন ইন করুন</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="page-tips" id="authModeTip">
+      <strong>ℹ️ ডেমো মোড নোট</strong>
+      Supabase URL ও anon key বসানো না থাকা পর্যন্ত অ্যাকাউন্ট শুধু আপনার এই ব্রাউজারেই (LocalStorage) থাকবে। সার্ভার কানেক্ট করলে সবার ফোনে একই লাইভ ফিড দেখা যাবে।
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PAGE 3: REPORT FORM PAGE (SAME TAB) ==================== -->
+<div id="reportView" class="page-view" hidden>
+  <section class="subpage-hero">
+    <div class="subpage-inner">
+      <button type="button" class="back-btn" id="backToHomeBtn">← ফিডে ফিরে যান</button>
+      <div class="breadcrumb">
+        <button type="button" id="breadcrumbHomeBtn">হোম ফিড</button>
+        <span>/</span>
+        <span id="breadcrumbCurrent">হারানো বিজ্ঞপ্তি দিন</span>
+      </div>
+      <h1 id="pageTitle">হারানো বিজ্ঞপ্তি দিন</h1>
+      <p id="pageSubtitle">সঠিক তথ্য দিয়ে ফর্মটি পূরণ করুন। প্রকাশ করলে স্বয়ংক্রিয়ভাবে সবার ফোনের হোম ফিডের ওপরে যুক্ত হবে।</p>
+    </div>
+  </section>
+
+  <div class="subpage-wrap">
+    <div class="panel-card">
+      <div class="panel-top">
+        <div class="panel-top-label">বিজ্ঞপ্তির ধরন</div>
+        <div class="kind-switch" role="tablist" aria-label="বিজ্ঞপ্তির ধরন">
+          <button type="button" class="kind-btn active-lost" id="kindLostBtn" role="tab" aria-selected="true">হারিয়েছে</button>
+          <button type="button" class="kind-btn" id="kindFoundBtn" role="tab" aria-selected="false">পাওয়া গেছে</button>
+        </div>
+      </div>
+
+      <form id="reportForm" novalidate>
+        <input type="hidden" id="kindInput" value="হারিয়েছে">
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="itemName">জিনিসের নাম <span class="req">*</span></label>
+            <input id="itemName" type="text" placeholder="যেমন: কালো মানিব্যাগ, iPhone 13" maxlength="80">
+          </div>
+
+          <div class="field">
+            <label for="itemCategory">ক্যাটাগরি</label>
+            <select id="itemCategory">
+              <option value="মোবাইল">মোবাইল</option>
+              <option value="আইডি কার্ড">আইডি কার্ড</option>
+              <option value="ব্যাগ">ব্যাগ</option>
+              <option value="ডকুমেন্ট">ডকুমেন্ট</option>
+              <option value="অন্যান্য">অন্যান্য</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="itemLocation">জেলা ও এলাকা <span class="req">*</span></label>
+            <input id="itemLocation" type="text" placeholder="যেমন: ঢাকা, মিরপুর ১০" maxlength="100">
+          </div>
+
+          <div class="field">
+            <label for="itemDate">তারিখ</label>
+            <input id="itemDate" type="date">
+          </div>
+
+          <div class="field">
+            <label for="posterName">আপনার নাম</label>
+            <input id="posterName" type="text" placeholder="যেমন: রাফি আহমেদ (ঐচ্ছিক)" maxlength="60">
+          </div>
+
+          <div class="field">
+            <label for="itemPhone">যোগাযোগের ফোন নম্বর <span class="req">*</span></label>
+            <input id="itemPhone" type="tel" placeholder="01XXXXXXXXX" maxlength="20">
+          </div>
+
+          <div class="field full">
+            <label for="itemDesc">বিস্তারিত বিবরণ (ঐচ্ছিক)</label>
+            <textarea id="itemDesc" placeholder="রঙ, ব্র্যান্ড, বিশেষ চিহ্ন বা শেষবার কোথায় দেখা গিয়েছিল লিখুন..." maxlength="400"></textarea>
+          </div>
+
+          <div class="field full">
+            <label for="itemPhoto">ছবি যুক্ত করুন (ঐচ্ছিক)</label>
+            <div class="upload-row">
+              <div class="upload-preview" id="uploadPreview">🖼️</div>
+              <div style="flex:1;min-width:200px">
+                <input id="itemPhoto" type="file" accept="image/*" style="padding:7px">
+                <div class="field-hint" style="margin-top:4px">সর্বোচ্চ ২ MB (JPG/PNG/WebP)।</div>
+              </div>
+              <button type="button" class="btn outline" id="clearPhotoBtn" style="display:none">ছবি সরান</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-error" id="formError" role="alert"></div>
+
+        <div class="panel-foot">
+          <button type="button" class="btn outline" id="cancelReportBtn">← বাতিল করুন</button>
+          <div class="panel-foot-actions">
+            <button type="button" class="btn outline" id="clearFormBtn">ফর্ম পরিষ্কার করুন</button>
+            <button type="submit" class="btn primary" id="submitReportBtn">📢 হারানো বিজ্ঞপ্তি প্রকাশ করুন</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="page-tips">
+      <strong>💡 নিরাপত্তার পরামর্শ</strong>
+      মালিকানা নিশ্চিত করার জন্য জাতীয় পরিচয়পত্র, ব্যাংক কার্ড বা সংবেদনশীল নথির সব তথ্য প্রকাশ্যে দেবেন না। জিনিসের কোনো একটি গোপন চিহ্ন যাচাইয়ের জন্য রেখে দিন।
+    </div>
+  </div>
+</div>
+
+<footer>
+  © ২০২৬ খুঁজে দাও | Lost &amp; Found BD
+</footer>
+
+<!-- DETAILS MODAL -->
+<div class="modal" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailName">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div>
+        <div class="muted" id="detailTypeBadge">বিজ্ঞপ্তির বিস্তারিত</div>
+        <h2 id="detailName">জিনিসের নাম</h2>
+      </div>
+      <button type="button" class="close-btn" id="closeDetailBtn" aria-label="বন্ধ করুন">×</button>
+    </div>
+
+    <div class="detail-media" id="detailMedia">🔎</div>
+    <div class="detail-info" id="detailInfo"></div>
+
+    <div class="contact-box" id="contactBox">
+      <div>
+        <div class="muted">যোগাযোগের নম্বর</div>
+        <div class="contact-num" id="contactNumber"></div>
+      </div>
+      <button type="button" class="btn green" id="copyPhoneBtn">কপি করুন</button>
+    </div>
+
+    <p class="muted" style="margin-top:12px;line-height:1.7">
+      মালিকানা নিশ্চিত করতে জিনিসটির নির্দিষ্ট বৈশিষ্ট্য বা প্রমাণ যাচাই করুন। নিরাপদ জনসমাগমস্থলে দেখা করুন।
+    </p>
+
+    <div class="modal-actions">
+      <button type="button" class="btn primary" id="revealContactBtn">📞 যোগাযোগের নম্বর দেখুন</button>
+      <div class="modal-actions-row" id="ownerActions" style="display:none">
+        <button type="button" class="btn soft" id="toggleResolvedBtn">✓ উদ্ধার হয়েছে চিহ্নিত করুন</button>
+        <button type="button" class="btn danger-soft" id="deleteReportBtn">মুছে ফেলুন</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- INFO MODAL -->
+<div class="modal" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div>
+        <div class="muted">খুঁজে দাও নির্দেশিকা</div>
+        <h2 id="infoTitle">নিরাপত্তা নির্দেশিকা</h2>
+      </div>
+      <button type="button" class="close-btn" id="closeInfoBtn" aria-label="বন্ধ করুন">×</button>
+    </div>
+    <div id="infoContent"></div>
+    <button type="button" class="btn primary" style="width:100%;margin-top:18px" id="okInfoBtn">বুঝেছি</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  // =========================================================================
+  // ⚙️ SUPABASE CONFIG (সবার ফোনে একই বিজ্ঞপ্তি লাইভ দেখানোর জন্য শুধু এই ২টি মান বসান)
+  // 1) supabase.com এ ফ্রি প্রজেক্ট খুলুন (ক্রেডিট কার্ড লাগে না, কমার্শিয়াল ব্যবহার অনুমোদিত)
+  // 2) SQL Editor-এ supabase_setup.sql পেস্ট করে Run করুন
+  // 3) Project Settings → API থেকে নিচের url ও anonKey কপি করে এখানে বসান:
+  // =========================================================================
+  const SUPABASE_CONFIG = {
+    url: "",      // যেমন: "https://abcdefghijkl.supabase.co"
+    anonKey: ""   // যেমন: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+  };
+
+  const SUPA_URL = SUPABASE_CONFIG.url.trim().replace(/\/+$/, "");
+  const SUPA_KEY = SUPABASE_CONFIG.anonKey.trim();
+  const IS_CLOUD = Boolean(SUPA_URL && SUPA_KEY);
+
+  const STORAGE_REPORTS = "khuje_dao_user_reports_v1";
+  const STORAGE_USERS = "khuje_dao_accounts_v1";
+  const STORAGE_SESSION = "khuje_dao_session_v1";
+  const STORAGE_CLOUD_SESSION = "khuje_dao_supa_session_v1";
+
+  const CATEGORY_EMOJIS = {
+    "মোবাইল": "📱",
+    "আইডি কার্ড": "🪪",
+    "ব্যাগ": "🎒",
+    "ডকুমেন্ট": "📄",
+    "অন্যান্য": "🔑"
+  };
+
+  const CATEGORY_BG = {
+    "মোবাইল": "#e9efff",
+    "আইডি কার্ড": "#e4f7ee",
+    "ব্যাগ": "#fff0df",
+    "ডকুমেন্ট": "#f0eaff",
+    "অন্যান্য": "#fff5d9"
+  };
+
+  const DEFAULT_REPORTS = [
+    {
+      id: "demo-1",
+      type: "হারিয়েছে",
+      title: "Samsung Galaxy A54",
+      category: "মোবাইল",
+      location: "চট্টগ্রাম, জিইসি মোড়",
+      date: "2026-12-20",
+      poster: "ইমরান হোসেন",
+      phone: "01700-112233 (ডেমো)",
+      desc: "নীল রঙের Samsung Galaxy A54, স্বচ্ছ ব্যাক কভার ছিল। জিইসি মোড় থেকে ২নং গেটের পথে হারিয়েছে।",
+      photo: "",
+      resolved: false,
+      isLocalDemo: true,
+      ownerEmail: "",
+      userId: ""
+    },
+    {
+      id: "demo-2",
+      type: "পাওয়া গেছে",
+      title: "বিশ্ববিদ্যালয়ের আইডি কার্ড",
+      category: "আইডি কার্ড",
+      location: "ঢাকা, ধানমন্ডি",
+      date: "2026-12-19",
+      poster: "সাদিয়া ইসলাম",
+      phone: "01800-223344 (ডেমো)",
+      desc: "ধানমন্ডি ২৭ নম্বর রোডের ফুটওভার ব্রিজের পাশে একটি স্টুডেন্ট আইডি কার্ড পাওয়া গেছে। সঠিক নাম ও ডিপার্টমেন্ট বললে ফেরত দেওয়া হবে।",
+      photo: "",
+      resolved: false,
+      isLocalDemo: true,
+      ownerEmail: "",
+      userId: ""
+    },
+    {
+      id: "demo-3",
+      type: "হারিয়েছে",
+      title: "কালো ল্যাপটপ ব্যাগ",
+      category: "ব্যাগ",
+      location: "সিলেট, আম্বরখানা",
+      date: "2026-12-18",
+      poster: "তানভীর আহমেদ",
+      phone: "01900-334455 (ডেমো)",
+      desc: "কালো ব্যাকপ্যাকের ভেতরে চার্জার ও নোটবুক ছিল। সিএনজিতে ভুল করে ফেলে নেমে পড়েছিলাম।",
+      photo: "",
+      resolved: false,
+      isLocalDemo: true,
+      ownerEmail: "",
+      userId: ""
+    },
+    {
+      id: "demo-4",
+      type: "পাওয়া গেছে",
+      title: "সার্টিফিকেটের ফাইল",
+      category: "ডকুমেন্ট",
+      location: "রাজশাহী, সাহেব বাজার",
+      date: "2026-12-17",
+      poster: "মাহমুদ হাসান",
+      phone: "01600-445566 (ডেমো)",
+      desc: "নীল রঙের প্লাস্টিক ফাইলে কয়েকটি একাডেমিক কাগজপত্র পাওয়া গেছে।",
+      photo: "",
+      resolved: false,
+      isLocalDemo: true,
+      ownerEmail: "",
+      userId: ""
+    },
+    {
+      id: "demo-5",
+      type: "হারিয়েছে",
+      title: "চাবির গোছা",
+      category: "অন্যান্য",
+      location: "খুলনা, শিববাড়ি",
+      date: "2026-12-16",
+      poster: "নাজমুল হক",
+      phone: "01500-556677 (ডেমো)",
+      desc: "মোটরসাইকেলের চাবিসহ ৩টি চাবি ও একটি চামড়ার কি-রিং আছে।",
+      photo: "",
+      resolved: false,
+      isLocalDemo: true,
+      ownerEmail: "",
+      userId: ""
+    },
+    {
+      id: "demo-6",
+      type: "পাওয়া গেছে",
+      title: "একটি স্মার্টফোন পাওয়া গেছে",
+      category: "মোবাইল",
+      location: "ঢাকা, মিরপুর ১০",
+      date: "2026-12-15",
+      poster: "আরিফ চৌধুরী",
+      phone: "01300-667788 (ডেমো)",
+      desc: "মিরপুর ১০ গোলচত্বরের কাছে মেট্রোরেল সিঁড়ির পাশে পাওয়া গেছে। লক স্ক্রিনের তথ্য ও মালিকানার প্রমাণ দিলে দেওয়া হবে।",
+      photo: "",
+      resolved: false,
+      isLocalDemo: true,
+      ownerEmail: "",
+      userId: ""
+    }
+  ];
+
+  // Safe storage helpers
+  function readJSON(key, fallback){
+    try{
+      const raw = localStorage.getItem(key);
+      if(!raw) return fallback;
+      const parsed = JSON.parse(raw);
+      return parsed == null ? fallback : parsed;
+    }catch(_err){
+      return fallback;
+    }
+  }
+  function writeJSON(key, value){
+    try{ localStorage.setItem(key, JSON.stringify(value)); }catch(_err){}
+  }
+  function removeStorage(key){
+    try{ localStorage.removeItem(key); }catch(_err){}
+  }
+
+  // State
+  let accounts = readJSON(STORAGE_USERS, []);
+  if(!Array.isArray(accounts)) accounts = [];
+  let localSession = readJSON(STORAGE_SESSION, null);
+  let cloudSession = readJSON(STORAGE_CLOUD_SESSION, null);
+  let localUserReports = readJSON(STORAGE_REPORTS, []);
+  if(!Array.isArray(localUserReports)) localUserReports = [];
+
+  let cloudReports = [];
+  let cloudLoading = false;
+  let pollTimer = null;
+
+  let activeType = "সব";
+  let activeCategory = "সব";
+  let searchText = "";
+  let onlyMine = false;
+  let currentDetailId = null;
+  let lastCreatedId = null;
+  let uploadedPhotoData = "";
+  let uploadedPhotoFile = null;
+  let pendingReportKind = null;
+
+  const $ = (id) => document.getElementById(id);
+
+  function getCurrentUser(){
+    if(IS_CLOUD){
+      if(!cloudSession || !cloudSession.user) return null;
+      const u = cloudSession.user;
+      const name = (u.user_metadata && u.user_metadata.full_name) || u.email || "ব্যবহারকারী";
+      return { id: u.id, email: u.email, name };
+    }
+    return localSession && localSession.email ? localSession : null;
+  }
+
+  function safeSetHash(hash){
+    try{
+      if(window.location.hash !== hash){
+        window.history.pushState(null, "", hash);
+      }
+    }catch(_err){}
+  }
+
+  function isValidEmail(email){
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  }
+
+  async function hashPassword(pw, salt){
+    const input = String(salt) + "::" + String(pw);
+    try{
+      if(window.crypto && window.crypto.subtle && typeof TextEncoder !== "undefined"){
+        const data = new TextEncoder().encode(input);
+        const buf = await window.crypto.subtle.digest("SHA-256", data);
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+    }catch(_err){}
+    let h1 = 0xdeadbeef ^ input.length;
+    let h2 = 0x41c6ce57 ^ input.length;
+    for(let i = 0; i < input.length; i++){
+      const ch = input.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (h2 >>> 0).toString(16).padStart(8, "0") + (h1 >>> 0).toString(16).padStart(8, "0");
+  }
+
+  // ==================== SUPABASE PURE FETCH API ====================
+  function supaHeaders(extra, useAuth){
+    const h = Object.assign({ apikey: SUPA_KEY }, extra || {});
+    if(useAuth && cloudSession && cloudSession.access_token){
+      h.Authorization = "Bearer " + cloudSession.access_token;
+    }else if(!h.Authorization){
+      h.Authorization = "Bearer " + SUPA_KEY;
+    }
+    return h;
+  }
+
+  async function refreshCloudSession(){
+    if(!IS_CLOUD || !cloudSession || !cloudSession.refresh_token) return false;
+    try{
+      const res = await fetch(SUPA_URL + "/auth/v1/token?grant_type=refresh_token", {
+        method: "POST",
+        headers: { apikey: SUPA_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh_token: cloudSession.refresh_token })
+      });
+      if(!res.ok) return false;
+      const data = await res.json();
+      if(data && data.access_token){
+        cloudSession = data;
+        writeJSON(STORAGE_CLOUD_SESSION, cloudSession);
+        return true;
+      }
+      return false;
+    }catch(_err){
+      return false;
+    }
+  }
+
+  async function supaFetch(path, options, allowRetry){
+    const opts = options || {};
+    const useAuth = Boolean(opts.useAuth);
+    const res = await fetch(SUPA_URL + path, {
+      method: opts.method || "GET",
+      headers: supaHeaders(opts.headers, useAuth),
+      body: opts.body
+    });
+    if(res.status === 401 && useAuth && allowRetry !== false){
+      const refreshed = await refreshCloudSession();
+      if(refreshed){
+        return supaFetch(path, opts, false);
+      }
+    }
+    return res;
+  }
+
+  function mapCloudRow(row){
+    return {
+      id: row.id,
+      type: row.type,
+      title: row.title,
+      category: row.category,
+      location: row.location,
+      date: row.report_date || (row.created_at ? String(row.created_at).slice(0, 10) : ""),
+      poster: row.poster_name || "কমিউনিটি সদস্য",
+      phone: row.phone,
+      desc: row.description || "",
+      photo: row.photo_url || "",
+      resolved: Boolean(row.resolved),
+      isLocalDemo: false,
+      ownerEmail: "",
+      userId: row.user_id || ""
+    };
+  }
+
+  async function fetchCloudReports(showToastOnError){
+    if(!IS_CLOUD) return;
+    cloudLoading = true;
+    renderFeed();
+    try{
+      const res = await supaFetch("/rest/v1/reports?select=*&order=created_at.desc&limit=100", {
+        method: "GET"
+      });
+      if(!res.ok){
+        const errText = await res.text();
+        throw new Error(errText || ("HTTP " + res.status));
+      }
+      const rows = await res.json();
+      cloudReports = Array.isArray(rows) ? rows.map(mapCloudRow) : [];
+    }catch(_err){
+      if(showToastOnError){
+        showToast("সার্ভার থেকে বিজ্ঞপ্তি আনতে সমস্যা হয়েছে। supabase_setup.sql রান করা আছে কি না দেখুন।", "error");
+      }
+    }finally{
+      cloudLoading = false;
+      renderFeed();
+    }
+  }
+
+  async function uploadPhotoToSupabase(file, userId){
+    const extRaw = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const ext = ["jpg","jpeg","png","webp","gif"].includes(extRaw) ? extRaw : "jpg";
+    const filePath = userId + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 7) + "." + ext;
+    const res = await supaFetch("/storage/v1/object/report-photos/" + filePath, {
+      method: "POST",
+      useAuth: true,
+      headers: {
+        "Content-Type": file.type || "image/jpeg",
+        "x-upsert": "false"
+      },
+      body: file
+    });
+    if(!res.ok){
+      const txt = await res.text();
+      throw new Error(txt || "ছবি আপলোড করা যায়নি");
+    }
+    return SUPA_URL + "/storage/v1/object/public/report-photos/" + filePath;
+  }
+
+  function translateSupaError(msg){
+    const m = String(msg || "").toLowerCase();
+    if(m.includes("invalid login credentials")) return "ইমেইল বা পাসওয়ার্ড সঠিক নয়।";
+    if(m.includes("user already registered")) return "এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট খোলা হয়েছে। সাইন ইন করুন।";
+    if(m.includes("email not confirmed")) return "প্রথমে আপনার ইমেইলের কনফার্মেশন লিংকে ক্লিক করুন।";
+    if(m.includes("password should be at least")) return "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।";
+    if(m.includes("rate limit")) return "অনেকবার চেষ্টা করা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।";
+    return msg || "কিছু একটি সমস্যা হয়েছে। আবার চেষ্টা করুন।";
+  }
+
+  // ==================== COMMON HELPERS ====================
+  function allReports(){
+    if(IS_CLOUD){
+      return cloudReports;
+    }
+    return localUserReports.concat(DEFAULT_REPORTS);
+  }
+
+  function isPostOwnedByCurrentUser(item){
+    const user = getCurrentUser();
+    if(!user) return false;
+    if(IS_CLOUD){
+      return Boolean(item.userId && user.id === item.userId);
+    }
+    if(!item.isLocalUser) return false;
+    if(!item.ownerEmail) return true;
+    return user.email === item.ownerEmail;
+  }
+
+  function formatBnDigits(num){
+    const digits = "০১২৩৪৫৬৭৮৯";
+    return String(num).replace(/\d/g, (d) => digits[Number(d)]);
+  }
+
+  function formatDateBn(isoDate){
+    if(!isoDate) return "আজ";
+    const months = ["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
+    const parts = isoDate.split("-");
+    if(parts.length !== 3) return isoDate;
+    const y = formatBnDigits(parts[0]);
+    const m = months[Number(parts[1]) - 1] || parts[1];
+    const d = formatBnDigits(Number(parts[2]));
+    return d + " " + m + ", " + y;
+  }
+
+  function todayISO(){
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const d = String(now.getDate()).padStart(2, "0");
+    return y + "-" + m + "-" + d;
+  }
+
+  function showToast(message, variant){
+    const wrap = $("toastWrap");
+    if(!wrap) return;
+    const t = document.createElement("div");
+    t.className = "toast" + (variant ? " " + variant : "");
+    const span = document.createElement("span");
+    span.textContent = message;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = "×";
+    btn.style.color = "#fff";
+    btn.style.fontSize = "18px";
+    btn.setAttribute("aria-label", "বন্ধ করুন");
+    btn.addEventListener("click", () => t.remove());
+    t.append(span, btn);
+    wrap.appendChild(t);
+    setTimeout(() => { if(t.parentNode) t.remove(); }, 4000);
+  }
+
+  function updateConnectionUI(){
+    const badge = $("connectionBadge");
+    const text = $("connectionText");
+    const tip = $("authModeTip");
+    const clearBtn = $("menuClearDataBtn");
+
+    if(IS_CLOUD){
+      badge.className = "mode-badge live";
+      text.textContent = "লাইভ সার্ভার";
+      tip.innerHTML = "<strong>✓ লাইভ সার্ভার সংযুক্ত</strong> আপনার অ্যাকাউন্ট ও বিজ্ঞপ্তি Supabase সার্ভারে সংরক্ষিত হবে এবং সব ফোনের ফিডে সাথে সাথে দেখা যাবে।";
+      clearBtn.style.display = "none";
+    }else{
+      badge.className = "mode-badge demo";
+      text.textContent = "ডেমো মোড";
+      tip.innerHTML = "<strong>ℹ️ ডেমো মোড নোট</strong> Supabase URL ও anon key বসানো না থাকা পর্যন্ত পোস্ট শুধু আপনার ব্রাউজারে থাকবে। ⋮ মেনু → <em>সার্ভার কানেক্ট গাইড</em> দেখুন।";
+      clearBtn.style.display = "flex";
+    }
+  }
+
+  function updateAuthUI(){
+    const user = getCurrentUser();
+    const chip = $("headerUserChip");
+    const card = $("menuUserCard");
+    const signInBtn = $("menuSignInBtn");
+    const signOutBtn = $("menuSignOutBtn");
+    const myPostsBtn = $("menuMyPostsBtn");
+
+    if(user && user.email){
+      const initial = (user.name || user.email).trim().charAt(0).toUpperCase();
+      chip.classList.add("show");
+      $("headerUserAvatar").textContent = initial;
+      $("headerUserName").textContent = user.name || user.email;
+
+      card.classList.add("show");
+      $("menuUserAvatar").textContent = initial;
+      $("menuUserName").textContent = user.name || "ব্যবহারকারী";
+      $("menuUserEmail").textContent = user.email;
+
+      signInBtn.style.display = "none";
+      signOutBtn.style.display = "flex";
+      myPostsBtn.style.display = "flex";
+    }else{
+      chip.classList.remove("show");
+      card.classList.remove("show");
+      signInBtn.style.display = "flex";
+      signOutBtn.style.display = "none";
+      myPostsBtn.style.display = "none";
+      onlyMine = false;
+    }
+  }
+
+  function toggleDotsMenu(forceState){
+    const dd = $("dotsDropdown");
+    const btn = $("dotsMenuBtn");
+    const shouldOpen = typeof forceState === "boolean" ? forceState : !dd.classList.contains("open");
+    dd.classList.toggle("open", shouldOpen);
+    btn.setAttribute("aria-expanded", String(shouldOpen));
+  }
+  function closeDotsMenu(){ toggleDotsMenu(false); }
+
+  function setAuthMode(mode){
+    const isSignup = mode === "signup";
+    $("loginForm").hidden = isSignup;
+    $("signupForm").hidden = !isSignup;
+
+    $("tabLoginBtn").className = "kind-btn" + (!isSignup ? " active-lost" : "");
+    $("tabLoginBtn").setAttribute("aria-selected", String(!isSignup));
+    $("tabSignupBtn").className = "kind-btn" + (isSignup ? " active-found" : "");
+    $("tabSignupBtn").setAttribute("aria-selected", String(isSignup));
+
+    showFormError("loginError", "");
+    showFormError("signupError", "");
+    $("signupSuccess").classList.remove("show");
+
+    const title = isSignup ? "নতুন অ্যাকাউন্ট তৈরি করুন" : "সাইন ইন করুন";
+    $("authBreadcrumbCurrent").textContent = isSignup ? "নতুন অ্যাকাউন্ট" : "সাইন ইন";
+    $("authPageTitle").textContent = title;
+    $("authPageSubtitle").textContent = isSignup
+      ? "নাম, ইমেইল ও পাসওয়ার্ড দিয়ে আপনার অ্যাকাউন্ট খুলে নিন।"
+      : "আপনার ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন অথবা নতুন অ্যাকাউন্ট তৈরি করুন।";
+    $("navPagePill").textContent = isSignup ? "সাইন আপ" : "সাইন ইন";
+    document.title = title + " | খুঁজে দাও";
+  }
+
+  function showFormError(elId, msg){
+    const box = $(elId);
+    if(!box) return;
+    if(!msg){
+      box.textContent = "";
+      box.classList.remove("show");
+      return;
+    }
+    box.textContent = msg;
+    box.classList.add("show");
+  }
+
+  function setPanelKind(kind){
+    const isFound = kind === "পাওয়া গেছে";
+    $("kindInput").value = kind;
+
+    $("kindLostBtn").className = "kind-btn" + (!isFound ? " active-lost" : "");
+    $("kindLostBtn").setAttribute("aria-selected", String(!isFound));
+    $("kindFoundBtn").className = "kind-btn" + (isFound ? " active-found" : "");
+    $("kindFoundBtn").setAttribute("aria-selected", String(isFound));
+
+    const label = isFound ? "পাওয়ার বিজ্ঞপ্তি দিন" : "হারানো বিজ্ঞপ্তি দিন";
+    $("breadcrumbCurrent").textContent = label;
+    $("pageTitle").textContent = label;
+    $("navPagePill").textContent = isFound ? "পাওয়ার ফর্ম" : "হারানো ফর্ম";
+    $("pageSubtitle").textContent = isFound
+      ? "পাওয়া জিনিসের সঠিক তথ্য দিয়ে প্রকৃত মালিককে খুঁজে পেতে সাহায্য করুন। প্রকাশ করলে সবার ফোনের ফিডে দেখাবে।"
+      : "সঠিক তথ্য দিয়ে ফর্মটি পূরণ করুন। প্রকাশ করলে স্বয়ংক্রিয়ভাবে সবার ফোনের হোম ফিডের ওপরে যুক্ত হবে।";
+
+    const submitBtn = $("submitReportBtn");
+    submitBtn.textContent = isFound ? "✓ পাওয়ার বিজ্ঞপ্তি প্রকাশ করুন" : "📢 হারানো বিজ্ঞপ্তি প্রকাশ করুন";
+    submitBtn.className = isFound ? "btn green" : "btn primary";
+    document.title = label + " | খুঁজে দাও";
+  }
+
+  function navigateTo(page, options){
+    const opts = options || {};
+    closeDotsMenu();
+    closeDetails();
+    closeInfoModal();
+
+    $("homeView").hidden = true;
+    $("authView").hidden = true;
+    $("reportView").hidden = true;
+
+    if(page === "auth"){
+      const mode = opts.mode || "login";
+      setAuthMode(mode);
+      const notice = $("authNotice");
+      if(opts.notice){
+        notice.textContent = opts.notice;
+        notice.classList.add("show");
+      }else{
+        notice.textContent = "";
+        notice.classList.remove("show");
+      }
+      $("authView").hidden = false;
+      if(!opts.skipHash){
+        safeSetHash(mode === "signup" ? "#/auth/signup" : "#/auth/login");
+      }
+      window.scrollTo({ top: 0, behavior: "auto" });
+      setTimeout(() => {
+        const target = mode === "signup" ? $("signupName") : $("loginEmail");
+        if(target) target.focus();
+      }, 80);
+      return;
+    }
+
+    if(page === "report"){
+      const kind = opts.kind || "হারিয়েছে";
+      const user = getCurrentUser();
+      if(!user){
+        pendingReportKind = kind;
+        navigateTo("auth", {
+          mode: "login",
+          notice: "বিজ্ঞপ্তি জমা দিতে প্রথমে আপনার ইমেইল ও পাসওয়ার্ড দিয়ে সাইন ইন করুন।"
+        });
+        return;
+      }
+      setPanelKind(kind);
+      if(!$("posterName").value.trim() && user.name){
+        $("posterName").value = user.name;
+      }
+      $("reportView").hidden = false;
+      if(!opts.skipHash){
+        safeSetHash(kind === "পাওয়া গেছে" ? "#/report/found" : "#/report/lost");
+      }
+      window.scrollTo({ top: 0, behavior: "auto" });
+      showFormError("formError", "");
+      setTimeout(() => { if($("itemName")) $("itemName").focus(); }, 80);
+      return;
+    }
+
+    pendingReportKind = null;
+    $("homeView").hidden = false;
+    $("navPagePill").textContent = "লাইভ ফিড";
+    document.title = "খুঁজে দাও | হারানো বিজ্ঞপ্তি ফিড";
+    if(!opts.skipHash){ safeSetHash("#/feed"); }
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
+
+  function applyRouteFromHash(){
+    let h = "";
+    try{ h = window.location.hash || ""; }catch(_err){ h = ""; }
+    if(h === "#/auth/signup"){
+      navigateTo("auth", { mode: "signup", skipHash: true });
+    }else if(h === "#/auth/login" || h === "#/auth"){
+      navigateTo("auth", { mode: "login", skipHash: true });
+    }else if(h === "#/report/found"){
+      navigateTo("report", { kind: "পাওয়া গেছে", skipHash: true });
+    }else if(h === "#/report/lost" || h === "#/report"){
+      navigateTo("report", { kind: "হারিয়েছে", skipHash: true });
+    }else{
+      navigateTo("home", { skipHash: true });
+    }
+  }
+
+  // ==================== FEED RENDER ====================
+  function renderFeed(){
+    const container = $("cards");
+    container.innerHTML = "";
+    $("mineBanner").classList.toggle("show", onlyMine);
+
+    if(IS_CLOUD && cloudLoading && cloudReports.length === 0){
+      const load = document.createElement("div");
+      load.className = "loading-box";
+      load.innerHTML = "<p>⏳ সবার নতুন বিজ্ঞপ্তি লোড হচ্ছে...</p>";
+      container.appendChild(load);
+      $("resultCount").textContent = "লোড হচ্ছে...";
+      return;
+    }
+
+    const all = allReports();
+    const lostCount = all.filter(r => r.type === "হারিয়েছে" && !r.resolved).length;
+    const foundCount = all.filter(r => r.type === "পাওয়া গেছে" || r.resolved).length;
+    $("statSummary").textContent =
+      "হারিয়েছে " + formatBnDigits(lostCount) + " • পাওয়া গেছে " + formatBnDigits(foundCount);
+
+    const filtered = all.filter((item) => {
+      if(onlyMine && !isPostOwnedByCurrentUser(item)) return false;
+      const typeMatch = activeType === "সব" || item.type === activeType;
+      const catMatch = activeCategory === "সব" || item.category === activeCategory;
+      const q = searchText.trim().toLowerCase();
+      const hay = [item.title, item.location, item.category, item.desc, item.poster].join(" ").toLowerCase();
+      const searchMatch = !q || hay.includes(q);
+      return typeMatch && catMatch && searchMatch;
+    });
+
+    $("resultCount").textContent = formatBnDigits(filtered.length) + "টি বিজ্ঞপ্তি দেখানো হচ্ছে";
+
+    if(filtered.length === 0){
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      const p = document.createElement("p");
+      if(onlyMine){
+        p.textContent = "আপনি এখনো কোনো বিজ্ঞপ্তি পোস্ট করেননি।";
+      }else if(IS_CLOUD && all.length === 0){
+        p.textContent = "এখনো কোনো বিজ্ঞপ্তি দেওয়া হয়নি। ⋮ মেনু থেকে প্রথম বিজ্ঞপ্তিটি দিন!";
+      }else{
+        p.textContent = "এই অনুসন্ধানে কোনো বিজ্ঞপ্তি পাওয়া যায়নি।";
+      }
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn primary";
+      if(onlyMine || (IS_CLOUD && all.length === 0)){
+        btn.textContent = "📢 প্রথম বিজ্ঞপ্তি দিন";
+        btn.addEventListener("click", () => navigateTo("report", { kind: "হারিয়েছে" }));
+      }else{
+        btn.textContent = "সব বিজ্ঞপ্তি দেখুন";
+        btn.addEventListener("click", resetFilters);
+      }
+      empty.append(p, btn);
+      container.appendChild(empty);
+      return;
+    }
+
+    filtered.forEach((item) => {
+      const post = document.createElement("article");
+      post.className = "post" + (item.id === lastCreatedId ? " new-highlight" : "");
+
+      const head = document.createElement("div");
+      head.className = "post-head";
+
+      const author = document.createElement("div");
+      author.className = "post-author";
+
+      const avatar = document.createElement("div");
+      avatar.className = "avatar";
+      avatar.style.background = CATEGORY_BG[item.category] || CATEGORY_BG["অন্যান্য"];
+      avatar.textContent = CATEGORY_EMOJIS[item.category] || "📦";
+
+      const info = document.createElement("div");
+      info.className = "author-info";
+
+      const nameRow = document.createElement("div");
+      nameRow.className = "author-name";
+      const nameTxt = document.createElement("span");
+      nameTxt.textContent = item.poster || "কমিউনিটি সদস্য";
+      nameRow.appendChild(nameTxt);
+
+      if(isPostOwnedByCurrentUser(item)){
+        const mine = document.createElement("span");
+        mine.className = "mine-pill";
+        mine.textContent = "আপনার পোস্ট";
+        nameRow.appendChild(mine);
+      }
+
+      const sub = document.createElement("div");
+      sub.className = "post-sub";
+      sub.textContent = "📅 " + formatDateBn(item.date);
+
+      info.append(nameRow, sub);
+      author.append(avatar, info);
+
+      const status = document.createElement("span");
+      if(item.resolved){
+        status.className = "status-tag resolved";
+        status.textContent = "✓ উদ্ধার হয়েছে";
+      }else{
+        status.className = "status-tag" + (item.type === "পাওয়া গেছে" ? " found" : "");
+        status.textContent = item.type;
+      }
+
+      head.append(author, status);
+
+      const body = document.createElement("div");
+      body.className = "post-body";
+
+      const title = document.createElement("h2");
+      title.className = "post-title";
+      title.textContent = item.title;
+      body.appendChild(title);
+
+      if(item.desc){
+        const desc = document.createElement("p");
+        desc.className = "post-desc";
+        desc.textContent = item.desc;
+        body.appendChild(desc);
+      }
+
+      if(item.photo){
+        const media = document.createElement("div");
+        media.className = "post-media";
+        const img = document.createElement("img");
+        img.src = item.photo;
+        img.alt = item.title;
+        img.loading = "lazy";
+        media.appendChild(img);
+        body.appendChild(media);
+      }
+
+      const loc = document.createElement("div");
+      loc.className = "post-location";
+      loc.textContent = "📍 " + item.location;
+      body.appendChild(loc);
+
+      const foot = document.createElement("div");
+      foot.className = "post-foot";
+
+      const catTag = document.createElement("span");
+      catTag.className = "cat-tag";
+      catTag.textContent = (CATEGORY_EMOJIS[item.category] || "📦") + " " + item.category;
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "detail-btn";
+      btn.textContent = "বিস্তারিত →";
+      btn.addEventListener("click", () => openDetails(item.id));
+
+      foot.append(catTag, btn);
+      post.append(head, body, foot);
+      container.appendChild(post);
+    });
+  }
+
+  function syncFilterUI(){
+    document.querySelectorAll("#categoryGrid .cat-chip").forEach((el) => {
+      el.classList.toggle("active", el.getAttribute("data-cat") === activeCategory);
+    });
+    document.querySelectorAll("#typeTabs button").forEach((el) => {
+      el.classList.toggle("active", el.getAttribute("data-type") === activeType);
+    });
+  }
+
+  function resetFilters(){
+    activeType = "সব";
+    activeCategory = "সব";
+    searchText = "";
+    onlyMine = false;
+    $("searchInput").value = "";
+    syncFilterUI();
+    renderFeed();
+    showToast("ফিড ফিল্টার রিসেট করা হয়েছে।");
+  }
+
+  // ==================== AUTH HANDLERS ====================
+  async function handleLoginSubmit(event){
+    event.preventDefault();
+    showFormError("loginError", "");
+
+    const email = $("loginEmail").value.trim().toLowerCase();
+    const password = $("loginPassword").value;
+
+    if(!email || !isValidEmail(email)){
+      showFormError("loginError", "অনুগ্রহ করে একটি সঠিক ইমেইল ঠিকানা লিখুন।");
+      $("loginEmail").focus();
+      return;
+    }
+    if(!password){
+      showFormError("loginError", "অনুগ্রহ করে আপনার পাসওয়ার্ড লিখুন।");
+      $("loginPassword").focus();
+      return;
+    }
+
+    const btn = $("loginSubmitBtn");
+    btn.disabled = true;
+    btn.textContent = "যাচাই হচ্ছে...";
+
+    try{
+      if(IS_CLOUD){
+        const res = await supaFetch("/auth/v1/token?grant_type=password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password })
+        }, false);
+        const data = await res.json();
+        if(!res.ok){
+          showFormError("loginError", translateSupaError(data.error_description || data.msg || data.error));
+          return;
+        }
+        cloudSession = data;
+        writeJSON(STORAGE_CLOUD_SESSION, cloudSession);
+      }else{
+        const user = accounts.find(a => a.email === email);
+        if(!user){
+          showFormError("loginError", "এই ইমেইলে কোনো অ্যাকাউন্ট পাওয়া যায়নি। নতুন অ্যাকাউন্ট খুলুন।");
+          return;
+        }
+        const pwHash = await hashPassword(password, user.salt || user.email);
+        if(pwHash !== user.pwHash){
+          showFormError("loginError", "পাসওয়ার্ড মিলেনি। আবার চেষ্টা করুন।");
+          return;
+        }
+        localSession = { name: user.name, email: user.email };
+        writeJSON(STORAGE_SESSION, localSession);
+      }
+
+      $("loginForm").reset();
+      updateAuthUI();
+      renderFeed();
+      const userNow = getCurrentUser();
+      showToast("স্বাগতম, " + (userNow ? userNow.name : "") + "!", "success");
+
+      if(pendingReportKind){
+        const nextKind = pendingReportKind;
+        pendingReportKind = null;
+        navigateTo("report", { kind: nextKind });
+      }else{
+        navigateTo("home");
+      }
+    }catch(_err){
+      showFormError("loginError", "ইন্টারনেট বা সার্ভার সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন।");
+    }finally{
+      btn.disabled = false;
+      btn.textContent = "🔑 সাইন ইন করুন";
+    }
+  }
+
+  async function handleSignupSubmit(event){
+    event.preventDefault();
+    showFormError("signupError", "");
+    $("signupSuccess").classList.remove("show");
+
+    const name = $("signupName").value.trim();
+    const email = $("signupEmail").value.trim().toLowerCase();
+    const password = $("signupPassword").value;
+    const confirm = $("signupConfirm").value;
+
+    if(!name){
+      showFormError("signupError", "অনুগ্রহ করে আপনার নাম লিখুন।");
+      $("signupName").focus();
+      return;
+    }
+    if(!email || !isValidEmail(email)){
+      showFormError("signupError", "অনুগ্রহ করে একটি সঠিক ইমেইল ঠিকানা লিখুন।");
+      $("signupEmail").focus();
+      return;
+    }
+    if(password.length < 6){
+      showFormError("signupError", "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");
+      $("signupPassword").focus();
+      return;
+    }
+    if(password !== confirm){
+      showFormError("signupError", "দুটি পাসওয়ার্ড এক হয়নি।");
+      $("signupConfirm").focus();
+      return;
+    }
+
+    const btn = $("signupSubmitBtn");
+    btn.disabled = true;
+    btn.textContent = "তৈরি হচ্ছে...";
+
+    try{
+      if(IS_CLOUD){
+        const res = await supaFetch("/auth/v1/signup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email,
+            password,
+            data: { full_name: name }
+          })
+        }, false);
+        const data = await res.json();
+        if(!res.ok){
+          showFormError("signupError", translateSupaError(data.error_description || data.msg || data.error));
+          return;
+        }
+        if(!data.access_token){
+          const okBox = $("signupSuccess");
+          okBox.textContent = "অ্যাকাউন্ট তৈরি হয়েছে! আপনার ইমেইলে পাঠানো কনফার্মেশন লিংকে ক্লিক করে সাইন ইন করুন।";
+          okBox.classList.add("show");
+          $("signupForm").reset();
+          return;
+        }
+        cloudSession = data;
+        writeJSON(STORAGE_CLOUD_SESSION, cloudSession);
+      }else{
+        if(accounts.some(a => a.email === email)){
+          showFormError("signupError", "এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট খোলা হয়েছে। সাইন ইন করুন।");
+          return;
+        }
+        const salt = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+        const pwHash = await hashPassword(password, salt);
+        accounts.push({ name, email, salt, pwHash, createdAt: Date.now() });
+        writeJSON(STORAGE_USERS, accounts);
+        localSession = { name, email };
+        writeJSON(STORAGE_SESSION, localSession);
+      }
+
+      $("signupForm").reset();
+      updateAuthUI();
+      renderFeed();
+      showToast("অ্যাকাউন্ট তৈরি হয়েছে! স্বাগতম, " + name + "!", "success");
+
+      if(pendingReportKind){
+        const nextKind = pendingReportKind;
+        pendingReportKind = null;
+        navigateTo("report", { kind: nextKind });
+      }else{
+        navigateTo("home");
+      }
+    }catch(_err){
+      showFormError("signupError", "ইন্টারনেট বা সার্ভার সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন।");
+    }finally{
+      btn.disabled = false;
+      btn.textContent = "✓ অ্যাকাউন্ট তৈরি করুন";
+    }
+  }
+
+  async function handleSignOut(){
+    closeDotsMenu();
+    if(IS_CLOUD && cloudSession && cloudSession.access_token){
+      try{
+        await supaFetch("/auth/v1/logout", { method: "POST", useAuth: true }, false);
+      }catch(_err){}
+      cloudSession = null;
+      removeStorage(STORAGE_CLOUD_SESSION);
+    }else{
+      localSession = null;
+      removeStorage(STORAGE_SESSION);
+    }
+    onlyMine = false;
+    updateAuthUI();
+    renderFeed();
+    navigateTo("home");
+    showToast("আপনি সাইন আউট করেছেন।");
+  }
+
+  // ==================== REPORT FORM ====================
+  function clearPhoto(){
+    uploadedPhotoData = "";
+    uploadedPhotoFile = null;
+    $("itemPhoto").value = "";
+    $("uploadPreview").innerHTML = "🖼️";
+    $("clearPhotoBtn").style.display = "none";
+  }
+
+  function clearForm(){
+    const user = getCurrentUser();
+    $("reportForm").reset();
+    $("itemDate").value = todayISO();
+    if(user && user.name){ $("posterName").value = user.name; }
+    clearPhoto();
+    showFormError("formError", "");
+  }
+
+  function handlePhotoUpload(event){
+    const file = event.target.files && event.target.files[0];
+    if(!file){ clearPhoto(); return; }
+    if(!file.type.startsWith("image/")){
+      showFormError("formError", "অনুগ্রহ করে একটি সঠিক ছবির ফাইল (JPG/PNG/WebP) নির্বাচন করুন।");
+      clearPhoto();
+      return;
+    }
+    if(file.size > 2 * 1024 * 1024){
+      showFormError("formError", "ছবির সাইজ ২ MB-এর কম হতে হবে।");
+      clearPhoto();
+      return;
+    }
+    showFormError("formError", "");
+    uploadedPhotoFile = file;
+    const reader = new FileReader();
+    reader.onload = function(){
+      uploadedPhotoData = String(reader.result || "");
+      const preview = $("uploadPreview");
+      preview.innerHTML = "";
+      const img = document.createElement("img");
+      img.src = uploadedPhotoData;
+      img.alt = "প্রিভিউ";
+      preview.appendChild(img);
+      $("clearPhotoBtn").style.display = "inline-flex";
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function handleSubmitReport(event){
+    event.preventDefault();
+    showFormError("formError", "");
+
+    const user = getCurrentUser();
+    if(!user){
+      pendingReportKind = $("kindInput").value || "হারিয়েছে";
+      navigateTo("auth", { mode: "login", notice: "বিজ্ঞপ্তি প্রকাশ করতে প্রথমে সাইন ইন করুন।" });
+      return;
+    }
+
+    const type = $("kindInput").value;
+    const title = $("itemName").value.trim();
+    const category = $("itemCategory").value;
+    const location = $("itemLocation").value.trim();
+    const date = $("itemDate").value || todayISO();
+    const poster = $("posterName").value.trim() || user.name || "কমিউনিটি সদস্য";
+    const phone = $("itemPhone").value.trim();
+    const desc = $("itemDesc").value.trim();
+
+    if(!title){
+      showFormError("formError", "অনুগ্রহ করে জিনিসের নাম লিখুন।");
+      $("itemName").focus();
+      return;
+    }
+    if(!location){
+      showFormError("formError", "অনুগ্রহ করে জেলা ও এলাকার নাম লিখুন।");
+      $("itemLocation").focus();
+      return;
+    }
+    if(!phone || phone.replace(/\D/g, "").length < 7){
+      showFormError("formError", "অনুগ্রহ করে একটি সঠিক ফোন নম্বর দিন (যেমন: 01XXXXXXXXX)।");
+      $("itemPhone").focus();
+      return;
+    }
+
+    const btn = $("submitReportBtn");
+    const origText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "প্রকাশ হচ্ছে...";
+
+    try{
+      if(IS_CLOUD){
+        let photoUrl = "";
+        if(uploadedPhotoFile){
+          photoUrl = await uploadPhotoToSupabase(uploadedPhotoFile, user.id);
+        }
+        const res = await supaFetch("/rest/v1/reports", {
+          method: "POST",
+          useAuth: true,
+          headers: {
+            "Content-Type": "application/json",
+            Prefer: "return=representation"
+          },
+          body: JSON.stringify({
+            user_id: user.id,
+            type,
+            title,
+            category,
+            location,
+            report_date: date,
+            poster_name: poster,
+            phone,
+            description: desc,
+            photo_url: photoUrl
+          })
+        });
+        const data = await res.json();
+        if(!res.ok){
+          showFormError("formError", translateSupaError(data.message || data.error));
+          return;
+        }
+        const inserted = Array.isArray(data) ? data[0] : data;
+        if(inserted){
+          const mapped = mapCloudRow(inserted);
+          cloudReports.unshift(mapped);
+          lastCreatedId = mapped.id;
+        }else{
+          await fetchCloudReports(false);
+        }
+      }else{
+        const newItem = {
+          id: "user-" + Date.now(),
+          type,
+          title,
+          category,
+          location,
+          date,
+          poster,
+          phone,
+          desc,
+          photo: uploadedPhotoData,
+          resolved: false,
+          isLocalUser: true,
+          isLocalDemo: false,
+          ownerEmail: user.email,
+          userId: ""
+        };
+        localUserReports.unshift(newItem);
+        lastCreatedId = newItem.id;
+        writeJSON(STORAGE_REPORTS, localUserReports);
+      }
+
+      clearForm();
+      activeType = "সব";
+      activeCategory = "সব";
+      searchText = "";
+      onlyMine = false;
+      $("searchInput").value = "";
+      syncFilterUI();
+      renderFeed();
+      navigateTo("home");
+
+      showToast(
+        IS_CLOUD
+          ? "আপনার বিজ্ঞপ্তি সবার ফোনের ফিডে প্রকাশিত হয়েছে!"
+          : "আপনার বিজ্ঞপ্তি ডেমো ফিডে যুক্ত হয়েছে!",
+        "success"
+      );
+
+      setTimeout(() => { lastCreatedId = null; renderFeed(); }, 4500);
+    }catch(_err){
+      showFormError("formError", "প্রকাশ করতে সমস্যা হয়েছে। ইন্টারনেট সংযোগ ও Supabase সেটআপ যাচাই করুন।");
+    }finally{
+      btn.disabled = false;
+      btn.textContent = origText;
+    }
+  }
+
+  // ==================== MODALS ====================
+  function openDetails(id){
+    const item = allReports().find(r => r.id === id);
+    if(!item) return;
+    currentDetailId = id;
+
+    $("detailTypeBadge").textContent = item.resolved
+      ? "✓ উদ্ধার হয়েছে • " + item.category
+      : item.type + " • " + item.category;
+    $("detailName").textContent = item.title;
+
+    const media = $("detailMedia");
+    media.innerHTML = "";
+    media.style.background = CATEGORY_BG[item.category] || CATEGORY_BG["অন্যান্য"];
+    if(item.photo){
+      const img = document.createElement("img");
+      img.src = item.photo;
+      img.alt = item.title;
+      media.appendChild(img);
+    }else{
+      media.textContent = CATEGORY_EMOJIS[item.category] || "🔎";
+    }
+
+    const info = $("detailInfo");
+    info.innerHTML = "";
+    [
+      ["📍 লোকেশন", item.location],
+      ["📅 তারিখ", formatDateBn(item.date)],
+      ["👤 পোস্ট করেছেন", item.poster || "কমিউনিটি সদস্য"],
+      ["📝 বিবরণ", item.desc || "কোনো অতিরিক্ত বিবরণ দেওয়া হয়নি।"]
+    ].forEach(([label, val]) => {
+      const row = document.createElement("div");
+      const strong = document.createElement("strong");
+      strong.textContent = label + ": ";
+      const text = document.createElement("span");
+      text.textContent = val;
+      row.append(strong, text);
+      info.appendChild(row);
+    });
+
+    $("contactBox").classList.remove("show");
+    $("contactNumber").textContent = item.phone;
+    $("revealContactBtn").style.display = "inline-flex";
+
+    const ownerActions = $("ownerActions");
+    if(isPostOwnedByCurrentUser(item)){
+      ownerActions.style.display = "flex";
+      $("toggleResolvedBtn").textContent = item.resolved
+        ? "↩ আবার সক্রিয় করুন"
+        : "✓ উদ্ধার হয়েছে চিহ্নিত করুন";
+    }else{
+      ownerActions.style.display = "none";
+    }
+
+    $("detailModal").classList.add("open");
+  }
+
+  function closeDetails(){
+    $("detailModal").classList.remove("open");
+    currentDetailId = null;
+  }
+
+  function openInfoModal(title, htmlLines){
+    $("infoTitle").textContent = title;
+    const content = $("infoContent");
+    content.innerHTML = "";
+    const ul = document.createElement("ul");
+    ul.className = "tips-list";
+    htmlLines.forEach((line) => {
+      const li = document.createElement("li");
+      li.innerHTML = line;
+      ul.appendChild(li);
+    });
+    content.appendChild(ul);
+    $("infoModal").classList.add("open");
+  }
+
+  function closeInfoModal(){ $("infoModal").classList.remove("open"); }
+
+  // ==================== EVENTS ====================
+  function bindEvents(){
+    $("logoBtn").addEventListener("click", () => {
+      onlyMine = false;
+      renderFeed();
+      navigateTo("home");
+    });
+
+    $("refreshFeedBtn").addEventListener("click", () => {
+      if(IS_CLOUD){
+        fetchCloudReports(true).then(() => showToast("ফিড আপডেট হয়েছে!", "success"));
+      }else{
+        renderFeed();
+        showToast("ডেমো ফিড রিফ্রেশ হয়েছে (লাইভ শেয়ারিংয়ের জন্য Supabase কানেক্ট করুন)।");
+      }
+    });
+
+    $("headerUserChip").addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleDotsMenu();
+    });
+    $("dotsMenuBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleDotsMenu();
+    });
+    document.addEventListener("click", (e) => {
+      if(!$("menuWrapper").contains(e.target)){ closeDotsMenu(); }
+    });
+
+    $("menuSignInBtn").addEventListener("click", () => navigateTo("auth", { mode: "login" }));
+    $("menuLostBtn").addEventListener("click", () => navigateTo("report", { kind: "হারিয়েছে" }));
+    $("menuFoundBtn").addEventListener("click", () => navigateTo("report", { kind: "পাওয়া গেছে" }));
+    $("menuFeedBtn").addEventListener("click", () => {
+      onlyMine = false;
+      renderFeed();
+      navigateTo("home");
+    });
+    $("menuMyPostsBtn").addEventListener("click", () => {
+      onlyMine = true;
+      activeType = "সব";
+      activeCategory = "সব";
+      searchText = "";
+      $("searchInput").value = "";
+      syncFilterUI();
+      renderFeed();
+      navigateTo("home");
+    });
+    $("menuSignOutBtn").addEventListener("click", handleSignOut);
+
+    $("menuServerGuideBtn").addEventListener("click", () => {
+      closeDotsMenu();
+      openInfoModal("সবার ফোনে লাইভ ফিড চালু করার নিয়ম", [
+        "১) <strong>supabase.com</strong>-এ ফ্রি অ্যাকাউন্ট খুলে একটি নতুন প্রজেক্ট তৈরি করুন (ক্রেডিট কার্ড লাগে না, কমার্শিয়াল ব্যবহারেও সমস্যা নেই)।",
+        "২) <strong>SQL Editor</strong>-এ গিয়ে <span class=\"code-inline\">supabase_setup.sql</span> ফাইলের পুরো কোড পেস্ট করে <strong>Run</strong> দিন।",
+        "৩) <strong>Project Settings → API</strong> থেকে <span class=\"code-inline\">Project URL</span> ও <span class=\"code-inline\">anon public key</span> কপি করে <span class=\"code-inline\">index.html</span>-এর <span class=\"code-inline\">SUPABASE_CONFIG</span>-এ বসিয়ে দিন।",
+        "৪) তারপর পুরো ফোল্ডারটি <strong>Cloudflare Pages</strong>-এ আপলোড করুন—কার্ড ছাড়াই ফ্রি, আনলিমিটেড ব্যান্ডউইথ ও কমার্শিয়াল ব্যবহারের অনুমতি আছে।"
+      ]);
+    });
+
+    $("menuSafetyBtn").addEventListener("click", () => {
+      closeDotsMenu();
+      openInfoModal("নিরাপত্তা নির্দেশিকা", [
+        "মালিকানা নিশ্চিত করতে জিনিসটির রঙ, সিরিয়াল নম্বর বা গোপন চিহ্ন যাচাই করুন।",
+        "অপরিচিত কারো সাথে দেখা করলে অবশ্যই জনসমাগমস্থল বেছে নিন।",
+        "জাতীয় পরিচয়পত্র বা ব্যাংক কার্ডের পুরো ছবি প্রকাশ্যে পোস্ট না করে কিছু অংশ ঢেকে দিন।",
+        "কোনো জিনিস ফেরত দেওয়ার জন্য কাউকে অগ্রিম টাকা পাঠাবেন না।"
+      ]);
+    });
+
+    $("menuPrivacyBtn").addEventListener("click", () => {
+      closeDotsMenu();
+      openInfoModal("প্রাইভেসি তথ্য", [
+        IS_CLOUD
+          ? "আপনার অ্যাকাউন্ট ও বিজ্ঞপ্তি Supabase সার্ভারে নিরাপদভাবে (Row Level Security-সহ) সংরক্ষিত থাকে।"
+          : "বর্তমানে ডেমো মোডে সব তথ্য শুধুমাত্র আপনার এই ব্রাউজারে (LocalStorage) সংরক্ষিত আছে।",
+        "পোস্টের মালিক ছাড়া অন্য কেউ কোনো বিজ্ঞপ্তি এডিট বা মুছে ফেলতে পারে না।"
+      ]);
+    });
+
+    $("menuClearDataBtn").addEventListener("click", () => {
+      closeDotsMenu();
+      if(localUserReports.length === 0){
+        showToast("মুছে ফেলার মতো কোনো লোকাল পোস্ট নেই।");
+        return;
+      }
+      localUserReports = [];
+      writeJSON(STORAGE_REPORTS, localUserReports);
+      renderFeed();
+      showToast("আপনার সব লোকাল বিজ্ঞপ্তি মুছে ফেলা হয়েছে।", "warning");
+    });
+
+    // Auth page
+    $("authBackBtn").addEventListener("click", () => navigateTo("home"));
+    $("authBreadcrumbHomeBtn").addEventListener("click", () => navigateTo("home"));
+    $("tabLoginBtn").addEventListener("click", () => { setAuthMode("login"); safeSetHash("#/auth/login"); });
+    $("tabSignupBtn").addEventListener("click", () => { setAuthMode("signup"); safeSetHash("#/auth/signup"); });
+    $("goToSignupBtn").addEventListener("click", () => { setAuthMode("signup"); safeSetHash("#/auth/signup"); });
+    $("goToLoginBtn").addEventListener("click", () => { setAuthMode("login"); safeSetHash("#/auth/login"); });
+    $("loginForm").addEventListener("submit", handleLoginSubmit);
+    $("signupForm").addEventListener("submit", handleSignupSubmit);
+
+    document.querySelectorAll("[data-toggle-pw]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const input = $(btn.getAttribute("data-toggle-pw"));
+        if(!input) return;
+        const isPw = input.type === "password";
+        input.type = isPw ? "text" : "password";
+        btn.textContent = isPw ? "লুকান" : "দেখুন";
+      });
+    });
+
+    // Report page
+    $("backToHomeBtn").addEventListener("click", () => navigateTo("home"));
+    $("breadcrumbHomeBtn").addEventListener("click", () => navigateTo("home"));
+    $("cancelReportBtn").addEventListener("click", () => navigateTo("home"));
+    $("kindLostBtn").addEventListener("click", () => { setPanelKind("হারিয়েছে"); safeSetHash("#/report/lost"); });
+    $("kindFoundBtn").addEventListener("click", () => { setPanelKind("পাওয়া গেছে"); safeSetHash("#/report/found"); });
+    $("reportForm").addEventListener("submit", handleSubmitReport);
+    $("clearFormBtn").addEventListener("click", () => { clearForm(); showToast("ফর্ম পরিষ্কার করা হয়েছে।"); });
+    $("itemPhoto").addEventListener("change", handlePhotoUpload);
+    $("clearPhotoBtn").addEventListener("click", clearPhoto);
+
+    // Feed search & filters
+    $("searchBtn").addEventListener("click", () => { searchText = $("searchInput").value; renderFeed(); });
+    $("searchInput").addEventListener("keydown", (e) => {
+      if(e.key === "Enter"){ e.preventDefault(); searchText = $("searchInput").value; renderFeed(); }
+    });
+    $("searchInput").addEventListener("input", () => { searchText = $("searchInput").value; renderFeed(); });
+    $("typeTabs").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-type]");
+      if(!btn) return;
+      activeType = btn.getAttribute("data-type") || "সব";
+      syncFilterUI();
+      renderFeed();
+    });
+    $("categoryGrid").addEventListener("click", (e) => {
+      const btn = e.target.closest(".cat-chip");
+      if(!btn) return;
+      activeCategory = btn.getAttribute("data-cat") || "সব";
+      syncFilterUI();
+      renderFeed();
+    });
+    $("resetBtn").addEventListener("click", resetFilters);
+    $("showAllFeedBtn").addEventListener("click", () => { onlyMine = false; renderFeed(); });
+
+    // Details modal
+    $("closeDetailBtn").addEventListener("click", closeDetails);
+    $("detailModal").addEventListener("click", (e) => { if(e.target === $("detailModal")) closeDetails(); });
+    $("revealContactBtn").addEventListener("click", () => {
+      $("contactBox").classList.add("show");
+      $("revealContactBtn").style.display = "none";
+    });
+    $("copyPhoneBtn").addEventListener("click", () => {
+      const num = $("contactNumber").textContent.trim();
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(num)
+          .then(() => showToast("ফোন নম্বর কপি হয়েছে!", "success"))
+          .catch(() => showToast("নম্বর: " + num));
+      }else{
+        showToast("নম্বর: " + num);
+      }
+    });
+
+    $("toggleResolvedBtn").addEventListener("click", async () => {
+      if(!currentDetailId) return;
+      const item = allReports().find(r => r.id === currentDetailId);
+      if(!item || !isPostOwnedByCurrentUser(item)) return;
+      const nextResolved = !item.resolved;
+
+      if(IS_CLOUD){
+        try{
+          const res = await supaFetch("/rest/v1/reports?id=eq." + encodeURIComponent(item.id), {
+            method: "PATCH",
+            useAuth: true,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ resolved: nextResolved })
+          });
+          if(!res.ok) throw new Error("update failed");
+          item.resolved = nextResolved;
+        }catch(_err){
+          showToast("আপডেট করা যায়নি। আবার চেষ্টা করুন।", "error");
+          return;
+        }
+      }else{
+        item.resolved = nextResolved;
+        writeJSON(STORAGE_REPORTS, localUserReports);
+      }
+
+      renderFeed();
+      openDetails(item.id);
+      showToast(nextResolved ? "উদ্ধার হয়েছে হিসেবে চিহ্নিত করা হয়েছে!" : "বিজ্ঞপ্তিটি আবার সক্রিয় করা হয়েছে।", "success");
+    });
+
+    $("deleteReportBtn").addEventListener("click", async () => {
+      if(!currentDetailId) return;
+      const item = allReports().find(r => r.id === currentDetailId);
+      if(!item || !isPostOwnedByCurrentUser(item)) return;
+
+      if(IS_CLOUD){
+        try{
+          const res = await supaFetch("/rest/v1/reports?id=eq." + encodeURIComponent(item.id), {
+            method: "DELETE",
+            useAuth: true
+          });
+          if(!res.ok) throw new Error("delete failed");
+          cloudReports = cloudReports.filter(r => r.id !== item.id);
+        }catch(_err){
+          showToast("মুছে ফেলা যায়নি। আবার চেষ্টা করুন।", "error");
+          return;
+        }
+      }else{
+        localUserReports = localUserReports.filter(r => r.id !== item.id);
+        writeJSON(STORAGE_REPORTS, localUserReports);
+      }
+
+      closeDetails();
+      renderFeed();
+      showToast("বিজ্ঞপ্তিটি মুছে ফেলা হয়েছে।", "warning");
+    });
+
+    // Info modal
+    $("closeInfoBtn").addEventListener("click", closeInfoModal);
+    $("okInfoBtn").addEventListener("click", closeInfoModal);
+    $("infoModal").addEventListener("click", (e) => { if(e.target === $("infoModal")) closeInfoModal(); });
+
+    // History & ESC
+    window.addEventListener("hashchange", applyRouteFromHash);
+    window.addEventListener("popstate", applyRouteFromHash);
+    document.addEventListener("keydown", (e) => {
+      if(e.key === "Escape"){
+        closeDotsMenu();
+        closeDetails();
+        closeInfoModal();
+      }
+    });
+  }
+
+  function startAutoPoll(){
+    if(!IS_CLOUD || pollTimer) return;
+    pollTimer = setInterval(() => {
+      if(!document.hidden && !$("homeView").hidden){
+        fetchCloudReports(false);
+      }
+    }, 20000);
+  }
+
+  function init(){
+    $("itemDate").value = todayISO();
+    updateConnectionUI();
+    updateAuthUI();
+    bindEvents();
+    renderFeed();
+    applyRouteFromHash();
+    if(IS_CLOUD){
+      fetchCloudReports(true);
+      startAutoPoll();
+    }
+  }
+
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", init);
+  }else{
+    init();
+  }
+})();
+</script>
+</body>
+</html>
